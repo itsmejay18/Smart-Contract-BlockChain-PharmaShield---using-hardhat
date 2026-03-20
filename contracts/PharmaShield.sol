@@ -7,6 +7,9 @@ contract PharmaShield {
         string batchId;
         string hashValue;
         string metadataHash;
+        uint256 manufactureDate;
+        uint256 expirationDate;
+        string dispatchLocation;
         uint256 manufacturerId;
         address manufacturer;
         bool isValid;
@@ -21,7 +24,16 @@ contract PharmaShield {
 
     event ManufacturerRegistered(uint256 manufacturerId, address wallet);
     event ManufacturerRevoked(uint256 manufacturerId, address wallet);
-    event BatchRegistered(string batchId, string hashValue, string metadataHash, uint256 manufacturerId, address manufacturer);
+    event BatchRegistered(
+        string batchId,
+        string hashValue,
+        string metadataHash,
+        uint256 manufactureDate,
+        uint256 expirationDate,
+        string dispatchLocation,
+        uint256 manufacturerId,
+        address manufacturer
+    );
     event BatchReportedFake(string batchId, address reporter);
 
     modifier onlyOwner() {
@@ -59,11 +71,17 @@ contract PharmaShield {
         string memory batchId,
         string memory hashValue,
         string memory metadataHash,
+        uint256 manufactureDate,
+        uint256 expirationDate,
+        string memory dispatchLocation,
         uint256 manufacturerId
     ) public onlyManufacturer(manufacturerId) {
         require(bytes(batches[batchId].batchId).length == 0, "Batch already exists");
         require(bytes(hashValue).length != 0, "Invalid hash");
         require(bytes(metadataHash).length != 0, "Invalid metadata hash");
+        require(manufactureDate != 0, "Invalid manufacture date");
+        require(expirationDate > manufactureDate, "Invalid expiration date");
+        require(bytes(dispatchLocation).length != 0, "Invalid dispatch location");
 
         bytes32 hashKey = keccak256(bytes(hashValue));
         require(!hashUsed[hashKey], "Hash already registered");
@@ -73,13 +91,25 @@ contract PharmaShield {
             batchId: batchId,
             hashValue: hashValue,
             metadataHash: metadataHash,
+            manufactureDate: manufactureDate,
+            expirationDate: expirationDate,
+            dispatchLocation: dispatchLocation,
             manufacturerId: manufacturerId,
             manufacturer: msg.sender,
             isValid: true,
             createdAt: block.timestamp
         });
 
-        emit BatchRegistered(batchId, hashValue, metadataHash, manufacturerId, msg.sender);
+        emit BatchRegistered(
+            batchId,
+            hashValue,
+            metadataHash,
+            manufactureDate,
+            expirationDate,
+            dispatchLocation,
+            manufacturerId,
+            msg.sender
+        );
     }
 
     // Verify scan
@@ -109,12 +139,26 @@ contract PharmaShield {
         bool isValid,
         string memory hashValue,
         string memory metadataHash,
+        uint256 manufactureDate,
+        uint256 expirationDate,
+        string memory dispatchLocation,
         uint256 manufacturerId,
         address manufacturer,
         uint256 createdAt
     ) {
         Batch memory b = batches[batchId];
         exists = bytes(b.batchId).length != 0;
-        return (exists, b.isValid, b.hashValue, b.metadataHash, b.manufacturerId, b.manufacturer, b.createdAt);
+        return (
+            exists,
+            b.isValid,
+            b.hashValue,
+            b.metadataHash,
+            b.manufactureDate,
+            b.expirationDate,
+            b.dispatchLocation,
+            b.manufacturerId,
+            b.manufacturer,
+            b.createdAt
+        );
     }
 }

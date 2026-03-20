@@ -12,10 +12,13 @@ if (!AMOY_RPC || !PRIVATE_KEY || !CONTRACT_ADDRESS) {
   process.exit(1);
 }
 
-const [batchId, hashValue, metadataHash, manufacturerId] = process.argv.slice(2);
+const [batchId, hashValue, metadataHash, manufactureDate, expirationDate, dispatchLocation, manufacturerId] =
+  process.argv.slice(2);
 
-if (!batchId || !hashValue || !metadataHash || !manufacturerId) {
-  console.error("Usage: node scripts/registerBatch.js <batchId> <hashValue> <metadataHash> <manufacturerId>");
+if (!batchId || !hashValue || !metadataHash || !manufactureDate || !expirationDate || !dispatchLocation || !manufacturerId) {
+  console.error(
+    "Usage: node scripts/registerBatch.js <batchId> <hashValue> <metadataHash> <manufactureDate> <expirationDate> <dispatchLocation> <manufacturerId>"
+  );
   process.exit(1);
 }
 
@@ -43,7 +46,15 @@ async function main() {
     process.exit(1);
   }
 
-  const tx = await contract.registerBatch(batchId, hashValue, metadataHash, manufacturerId);
+  const tx = await contract.registerBatch(
+    batchId,
+    hashValue,
+    metadataHash,
+    BigInt(manufactureDate),
+    BigInt(expirationDate),
+    dispatchLocation,
+    manufacturerId
+  );
   const receipt = await tx.wait();
 
   // Output ONLY the tx hash so the caller can capture it

@@ -13,13 +13,27 @@ const status = await publicClient.readContract({
   args: [batchId],
 });
 
-const [exists, isValid, hashValue, metadataHash, manufacturerId, manufacturer, createdAt] = status;
+const [
+  exists,
+  isValid,
+  hashValue,
+  metadataHash,
+  manufactureDate,
+  expirationDate,
+  dispatchLocation,
+  manufacturerId,
+  manufacturer,
+  createdAt,
+] = status;
 
 const payload = {
   exists,
   isValid,
   hashValue,
   metadataHash,
+  manufactureDate: manufactureDate?.toString?.() ?? String(manufactureDate),
+  expirationDate: expirationDate?.toString?.() ?? String(expirationDate),
+  dispatchLocation,
   manufacturerId: manufacturerId?.toString?.() ?? String(manufacturerId),
   manufacturer,
   createdAt: createdAt?.toString?.() ?? String(createdAt),
